@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Temple of the Sun — Chapter 1: The Temple | KONG's Banana Arcade</title>
+<meta name="description" content="Explore a painted jungle temple, follow KONG's tips, and claim the first Sun Relic. Free, no signup.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;background:#0b1512;color:#f5ecd7;font-family:Georgia,serif;overflow:hidden}
+button{font-family:inherit;cursor:pointer}
+#home,#win{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;background:radial-gradient(ellipse at 50% 30%,#2e5d3a,#0b1512 75%);z-index:5;overflow:auto}
+h1{font-size:clamp(30px,6vw,54px);color:#ffd75e;text-shadow:0 3px 0 #7a4b12;letter-spacing:1px}
+.sub{max-width:560px;line-height:1.5;font-size:17px}
+.btn{background:#ffd75e;color:#3a2405;border:3px solid #7a4b12;border-radius:14px;padding:14px 34px;font-size:20px;font-weight:bold;box-shadow:0 5px 0 #7a4b12}
+.btn:active{transform:translateY(3px)}
+.tipcard{background:#fff8e6;color:#3a2c10;border-radius:16px;padding:16px 20px;max-width:440px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.tipcard h3{margin-bottom:6px}.tipcard p{font-size:14px;line-height:1.45;margin-bottom:10px}
+.tips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.tips a{background:#ffcf3f;color:#3a2405;text-decoration:none;font-weight:bold;padding:9px 14px;border-radius:999px;border:2px solid #b8860b;font-size:15px}
+.tips a:hover{animation:wob .4s}@keyframes wob{25%{transform:rotate(-3deg) scale(1.06)}75%{transform:rotate(3deg) scale(1.06)}}
+.door{color:#9fe8c0;font-size:15px}
+#game{display:none;position:fixed;inset:0}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+#hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;font-family:Verdana,sans-serif}
+.chip{background:rgba(8,20,14,.78);border:2px solid #ffd75e;border-radius:999px;padding:7px 14px;font-size:14px}
+#guide{position:absolute;left:10px;bottom:86px;display:flex;gap:10px;align-items:flex-end;max-width:min(480px,92vw)}
+#guide img{width:74px;height:74px;object-fit:cover;border-radius:50%;border:3px solid #ffd75e;background:#123}
+#bubble{background:#fff8e6;color:#2c2008;border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#bubble b{color:#8a5a00}
+#touch{position:absolute;bottom:14px;right:12px;display:flex;gap:10px}
+#touch button{width:60px;height:60px;border-radius:50%;font-size:24px;background:rgba(255,215,94,.9);border:3px solid #7a4b12;color:#3a2405}
+@media(min-width:760px){#touch{display:none}}
+.hidden{display:none!important}
+</style></head><body>
+<section id="home">
+<h1>☀️ TEMPLE OF THE SUN ☀️</h1>
+<p class="sub"><b>Chapter 1 — The Temple.</b> Deep in the jungle, a stone temple has slept for a thousand years. Somewhere on its altar waits the <b>first Sun Relic</b>. Walk the trail, read the carved stones, mind the vines — and take what the sun left behind.</p>
+<p class="sub">🖱️ Tap / click where to walk &nbsp;·&nbsp; ⌨️ WASD or arrow keys &nbsp;·&nbsp; 📱 On-screen buttons on mobile</p>
+<button class="btn" id="startBtn">▶ Enter the Temple</button>
+<p class="sub" id="saveNote"></p>
+<div class="tipcard"><h3>🍌 Feed KONG a banana</h3><p>Built by Queston + KONG and kept free on purpose — feed KONG a banana if it made your day.</p>
+<div class="tips"><a href="https://paypal.me/queston/3" target="_blank" rel="noopener">🍌 Banana $3</a><a href="https://paypal.me/queston/5" target="_blank" rel="noopener">🍌🍌 Bunch $5</a><a href="https://paypal.me/queston/10" target="_blank" rel="noopener">🍌 Feast $10</a></div></div>
+<a class="door" href="https://auraflowfocus.com" target="_blank" rel="noopener">Rest after the climb → AuraFlow Sleep &amp; Focus worlds</a>
+</section>
+
+<section id="game">
+<canvas id="cv"></canvas>
+<div id="hud"><span class="chip">☀️ Sun Relics: <b id="relicCount">0 / 1</b></span><span class="chip">Chapter 1 · The Temple</span></div>
+<div id="guide"><img src="kong.webp" alt="KONG, your guide"><div id="bubble"><b>KONG:</b> <span id="tipText">Welcome, explorer. Follow the stone trail east — and tap the carved stones. Old temples talk, if you listen.</span></div></div>
+<div id="touch"><button id="tL" aria-label="left">◀</button><button id="tR" aria-label="right">▶</button><button id="tU" aria-label="up">▲</button><button id="tD" aria-label="down">▼</button></div>
+</section>
+
+<section id="win" class="hidden">
+<h1>☀️ THE SUN RELIC IS YOURS ☀️</h1>
+<p class="sub">You crossed the vine bridge, read the stones, and lifted the first Sun Relic from the altar. The temple door rumbles… but that is <b>Chapter 2 — The Quest</b>, coming Friday Dec 4: three relics, one tracker, and traps that bite.</p>
+<p class="sub" id="winStats"></p>
+<button class="btn" id="againBtn">↻ Walk the Temple Again</button>
+<div class="tipcard"><h3>🍌 Feed KONG a banana</h3><p>Built by Queston + KONG and kept free on purpose — feed KONG a banana if it made your day.</p>
+<div class="tips"><a href="https://paypal.me/queston/3" target="_blank" rel="noopener">🍌 Banana $3</a><a href="https://paypal.me/queston/5" target="_blank" rel="noopener">🍌🍌 Bunch $5</a><a href="https://paypal.me/queston/10" target="_blank" rel="noopener">🍌 Feast $10</a></div></div>
+<a class="door" href="https://auraflowfocus.com" target="_blank" rel="noopener">Rest after the climb → AuraFlow Sleep &amp; Focus worlds</a>
+</section>
+
+<script>
+const SAVE_KEY='templeOfTheSunSave';
+let save={chapter:1,relics:[],steps:0,wins:0};
+try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s)save=Object.assign(save,s)}catch(e){}
+function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}
+if(save.relics.includes('sun-relic-1'))document.getElementById('saveNote').textContent='Your save remembers: the first Sun Relic is already yours. The trail is open for another walk.';
+
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let W=0,H=0;function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}addEventListener('resize',resize);resize();
+const WORLD=2600, GROUND=0.78; // ground line as fraction of H
+const player={x:120,y:0,tx:null,ty:null,speed:3.4,face:1};
+let cam=0,startedAt=0,won=false,t=0;
+const keys={};
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+cv.addEventListener('pointerdown',e=>{player.tx=e.clientX+cam;player.ty=e.clientY});
+const hold=(id,k)=>{const el=document.getElementById(id);const on=e=>{e.preventDefault();keys[k]=true};const off=()=>keys[k]=false;el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointerleave',off)};
+hold('tL','arrowleft');hold('tR','arrowright');hold('tU','arrowup');hold('tD','arrowdown');
+
+const stones=[
+ {x:420,text:"Carved stone: “The sun wakes in the east. So should you. Keep walking right, small one.”"},
+ {x:1150,text:"Carved stone: “Vines hold the bridge. Cross slow — the river below is in no hurry, and neither are you.”"},
+ {x:1980,text:"Carved stone: “What the sun leaves on the altar belongs to whoever climbed for it. That means you.”"}];
+let nearStone=-1;
+const tips=[
+ "Follow the stone trail east — and tap the carved stones. Old temples talk, if you listen.",
+ "See the golden glow past the waterfall? That is the altar. The relic is close.",
+ "Slow on the vine bridge. Even kings cross one plank at a time.",
+ "You found a carved stone — its words are in my bubble. Wisdom first, treasure second."];
+function setTip(s){document.getElementById('tipText').textContent=s}
+
+function tree(x,s,c){ctx.fillStyle='#4a2f16';ctx.fillRect(x-4*s,H*GROUND-60*s,8*s,60*s);ctx.fillStyle=c;for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(x+(i-1)*22*s,H*GROUND-(80+i*26)*s,34*s,0,7);ctx.fill()}}
+function draw(){
+ t+=0.016;
+ // sky (far layer, slow parallax)
+ const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#f7b733');sky.addColorStop(.55,'#fc4a1a22');sky.addColorStop(.6,'#7ec850');sky.addColorStop(1,'#2e5d3a');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#fff3b0';ctx.beginPath();ctx.arc(W*0.78-cam*0.05,90,46,0,7);ctx.fill();
+ // distant mountains / temple silhouette (0.2x)
+ ctx.fillStyle='#5b7f5e';ctx.beginPath();ctx.moveTo(0,H*GROUND);for(let x=0;x<=W;x+=40)ctx.lineTo(x,H*GROUND-120-Math.sin((x+cam*0.2)*0.004)*50);ctx.lineTo(W,H*GROUND);ctx.fill();
+ // mid jungle (0.5x)
+ for(let i=0;i<14;i++){const x=((i*230-cam*0.5)%(W+260)+(W+260))%(W+260)-130;tree(x,1.15,i%2?'#2f7a3d':'#37914a')}
+ // waterfall at world 1500
+ const wx=1500-cam;if(wx>-160&&wx<W+160){ctx.fillStyle='#8a8f7a';ctx.fillRect(wx-70,H*GROUND-210,140,210);ctx.fillStyle='rgba(190,235,255,.85)';ctx.fillRect(wx-26,H*GROUND-205,52,205);ctx.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<5;i++)ctx.fillRect(wx-22+((t*90+i*23)%44),H*GROUND-200+((t*160+i*47)%190),4,14);ctx.beginPath();ctx.ellipse(wx,H*GROUND+6,60,10,0,0,7);ctx.fill()}
+ // ground (1x)
+ ctx.fillStyle='#3d6b35';ctx.fillRect(0,H*GROUND,W,H*(1-GROUND));
+ ctx.fillStyle='#c9b083';ctx.beginPath();ctx.ellipse(W/2,H*GROUND+34,W*0.62,20,0,0,7);ctx.fill(); // trail
+ // vine bridge over river gap 1250-1420
+ ctx.fillStyle='#3a7ca5';ctx.fillRect(1250-cam,H*GROUND+16,170,26);
+ ctx.strokeStyle='#6b4a1f';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(1240-cam,H*GROUND+8);ctx.quadraticCurveTo(1335-cam,H*GROUND+30,1430-cam,H*GROUND+8);ctx.stroke();
+ // temple (world 2150-2560)
+ const tx=2250-cam;ctx.fillStyle='#9a8f78';ctx.fillRect(tx,H*GROUND-190,300,190);ctx.fillStyle='#857a63';ctx.fillRect(tx+30,H*GROUND-250,240,60);ctx.fillStyle='#6f6450';ctx.fillRect(tx+70,H*GROUND-300,160,50);
+ ctx.fillStyle='#ffd75e';ctx.beginPath();ctx.arc(tx+150,H*GROUND-330,26+Math.sin(t*2)*3,0,7);ctx.fill(); // sun disc over temple
+ // altar + relic
+ const ax=2400-cam,ay=H*GROUND-46;
+ ctx.fillStyle='#7d7260';ctx.fillRect(ax-34,ay,68,46);
+ if(!save.relics.includes('sun-relic-1')||!won){const bob=Math.sin(t*3)*5;ctx.save();ctx.shadowColor='#ffd75e';ctx.shadowBlur=24;ctx.fillStyle='#ffd75e';ctx.beginPath();ctx.arc(ax,ay-26+bob,17,0,7);ctx.fill();ctx.fillStyle='#b8860b';ctx.beginPath();ctx.arc(ax,ay-26+bob,8,0,7);ctx.fill();ctx.restore()}
+ // carved stones
+ stones.forEach((s,i)=>{const sx=s.x-cam;if(sx<-60||sx>W+60)return;ctx.fillStyle='#8d8474';ctx.fillRect(sx-20,H*GROUND-52,40,52);ctx.fillStyle='#5d564a';ctx.font='bold 20px Georgia';ctx.fillText('☀',sx-10,H*GROUND-22)});
+ // player (explorer)
+ const px=player.x-cam,py=player.y;
+ ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(px,py+34,20,6,0,0,7);ctx.fill();
+ ctx.fillStyle='#8a5a2b';ctx.fillRect(px-11,py-6,22,30); // body
+ ctx.fillStyle='#e8b07d';ctx.beginPath();ctx.arc(px,py-16,11,0,7);ctx.fill(); // head
+ ctx.fillStyle='#d9a441';ctx.fillRect(px-16,py-26,32,6);ctx.beginPath();ctx.arc(px,py-26,12,Math.PI,0);ctx.fill(); // hat
+ ctx.fillStyle='#5d3d16';const step=Math.sin(t*10)*(player.moving?6:0);ctx.fillRect(px-10,py+24,8,12+step);ctx.fillRect(px+3,py+24,8,12-step);
+}
+function update(){
+ let dx=0,dy=0;
+ if(keys['a']||keys['arrowleft'])dx-=1; if(keys['d']||keys['arrowright'])dx+=1;
+ if(keys['w']||keys['arrowup'])dy-=1; if(keys['s']||keys['arrowdown'])dy+=1;
+ if(dx||dy){player.tx=null;const m=Math.hypot(dx,dy);player.x+=dx/m*player.speed;player.y+=dy/m*player.speed*0.7;player.face=dx||player.face;player.moving=true;save.steps++}
+ else if(player.tx!=null){const vx=player.tx-player.x,vy=player.ty-player.y,d=Math.hypot(vx,vy);if(d<6){player.tx=null;player.moving=false}else{player.x+=vx/d*player.speed;player.y+=vy/d*player.speed;player.face=vx>0?1:-1;player.moving=true;save.steps++}}
+ else player.moving=false;
+ player.x=Math.max(40,Math.min(WORLD-40,player.x));
+ player.y=Math.max(H*GROUND-90,Math.min(H*GROUND+18,player.y));
+ cam=Math.max(0,Math.min(WORLD-W,player.x-W/2));
+ // stones proximity
+ let ns=-1;stones.forEach((s,i)=>{if(Math.abs(player.x-s.x)<70)ns=i});
+ if(ns!==nearStone){nearStone=ns;if(ns>=0)setTip(stones[ns].text);else if(player.x>1600)setTip(tips[1]);else if(player.x>1200)setTip(tips[2]);else setTip(tips[0])}
+ // relic pickup
+ if(!won&&Math.abs(player.x-2400)<56&&Math.abs(player.y-(H*GROUND-46))<110){won=true;if(!save.relics.includes('sun-relic-1'))save.relics.push('sun-relic-1');save.wins++;persist();
+  document.getElementById('relicCount').textContent='1 / 1';
+  const secs=Math.max(1,Math.round((Date.now()-startedAt)/1000));
+  document.getElementById('winStats').textContent='Chapter 1 complete in '+secs+' seconds · '+save.steps+' steps on the trail · Save carried forward for Chapter 2.';
+  setTimeout(()=>{document.getElementById('game').style.display='none';const w=document.getElementById('win');w.classList.remove('hidden')},650)}
+}
+function loop(){if(document.getElementById('game').style.display!=='none'){update();draw()}requestAnimationFrame(loop)}
+document.getElementById('startBtn').onclick=()=>{document.getElementById('home').style.display='none';document.getElementById('game').style.display='block';player.y=H*GROUND;startedAt=Date.now();resize();player.y=H*GROUND};
+document.getElementById('againBtn').onclick=()=>{won=false;player.x=120;player.tx=null;document.getElementById('win').classList.add('hidden');document.getElementById('game').style.display='block';startedAt=Date.now()};
+if(save.relics.includes('sun-relic-1'))document.getElementById('relicCount').textContent='1 / 1';
+loop();
+</script></body></html>
